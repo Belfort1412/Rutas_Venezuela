@@ -1,0 +1,15 @@
+-- 00_drop.sql
+DROP TABLE IF EXISTS guia_especialidad;
+DROP TABLE IF EXISTS guia_idioma;
+DROP TABLE IF EXISTS guia;
+DROP TABLE IF EXISTS institucion;
+DROP TABLE IF EXISTS comercio;
+DROP TABLE IF EXISTS visitante_accesibilidad;
+DROP TABLE IF EXISTS visitante;
+DROP TABLE IF EXISTS recurso_3d;
+DROP TABLE IF EXISTS accesibilidad;
+DROP TABLE IF EXISTS especialidad;
+DROP TABLE IF EXISTS idioma;
+DROP TABLE IF EXISTS modo;
+DROP TABLE IF EXISTS categoria;
+DROP TABLE IF EXISTS estado;
