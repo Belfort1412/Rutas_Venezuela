@@ -20,13 +20,15 @@
 -- Especialización total y disjunta en fija o dinámica, con discriminante
 -- tipo. El creador (VISITANTE, interrelación "crea") existe solo en las
 -- dinámicas (RR-04). RE-23 duración positiva.
+-- El enunciado no fija los niveles de dificultad; se acordó en el equipo
+-- usar baja, media y alta.
 CREATE TABLE ruta (
   estado_origen            VARCHAR(50)  NOT NULL,
   municipio_origen         VARCHAR(80)  NOT NULL,
   nombre_ruta              VARCHAR(100) NOT NULL,
   duracion_estimada        INT          NOT NULL,  -- minutos
   mejor_horario_inicio     TIME,
-  nivel_dificultad         VARCHAR(20)  NOT NULL,  -- dominio por confirmar
+  nivel_dificultad         VARCHAR(10)  NOT NULL,
   tipo                     VARCHAR(10)  NOT NULL,
   creador_tipo_documento   VARCHAR(20),
   creador_numero_documento VARCHAR(30),
@@ -41,6 +43,8 @@ CREATE TABLE ruta (
     ON UPDATE CASCADE ON DELETE RESTRICT,
   CONSTRAINT ck_ruta_duracion CHECK (duracion_estimada > 0),
   CONSTRAINT ck_ruta_tipo     CHECK (tipo IN ('fija', 'dinamica')),
+  CONSTRAINT ck_ruta_dificultad
+    CHECK (nivel_dificultad IN ('baja', 'media', 'alta')),
   CONSTRAINT ck_ruta_creador CHECK (
     (tipo = 'dinamica' AND creador_tipo_documento IS NOT NULL
                        AND creador_numero_documento IS NOT NULL)
