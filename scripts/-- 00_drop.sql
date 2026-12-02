@@ -1,4 +1,27 @@
 -- 00_drop.sql
+
+-- Autor: Isaac Rodriguez (2026-12-02). Tablas de 03, 04 y 05, en orden inverso.
+DROP TABLE IF EXISTS parada_ruta;
+DROP TABLE IF EXISTS parada_hito;
+DROP TABLE IF EXISTS parada;
+DROP TABLE IF EXISTS via_modo;
+DROP TABLE IF EXISTS tramo;
+DROP TABLE IF EXISTS via;
+DROP TABLE IF EXISTS paso;
+DROP TABLE IF EXISTS recorrido;
+DROP TABLE IF EXISTS guia_ruta;
+DROP TABLE IF EXISTS ruta_modo;
+DROP TABLE IF EXISTS ruta_hito;
+DROP TABLE IF EXISTS ruta_categoria;
+DROP TABLE IF EXISTS ruta;
+DROP TABLE IF EXISTS anclaje;
+DROP TABLE IF EXISTS actividad;
+DROP TABLE IF EXISTS horario;
+DROP TABLE IF EXISTS hito_categoria;
+DROP TABLE IF EXISTS hito;
+DROP TABLE IF EXISTS parroquia;
+DROP TABLE IF EXISTS municipio;
+
 DROP TABLE IF EXISTS guia_especialidad;
 DROP TABLE IF EXISTS guia_idioma;
 DROP TABLE IF EXISTS guia;
