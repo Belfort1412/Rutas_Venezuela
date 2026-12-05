@@ -13,9 +13,9 @@ CREATE TABLE incidencia (
   estado                    VARCHAR(12)  NOT NULL DEFAULT 'preliminar',
   severidad                 VARCHAR(8)   NOT NULL,
   CONSTRAINT pk_incidencia PRIMARY KEY (numero_reporte),
-  CONSTRAINT ck_re03_incidencia_estado CHECK (estado IN ('preliminar', 'activo', 'resuelto')),
-  CONSTRAINT ck_re03_incidencia_severidad CHECK (severidad IN ('bajo', 'medio', 'crítico')),
-  CONSTRAINT ck_re11_incidencia_resolucion CHECK (fecha_estimada_resolucion >= DATE(fecha_hora_deteccion))
+  CONSTRAINT dom_incidencia_estado CHECK (estado IN ('preliminar', 'activo', 'resuelto')),
+  CONSTRAINT dom_incidencia_severidad CHECK (severidad IN ('bajo', 'medio', 'crítico')),
+  CONSTRAINT exp_incidencia_r_11 CHECK (fecha_estimada_resolucion >= DATE(fecha_hora_deteccion))
 ) ENGINE=InnoDB;
 
 -- [Autor: Carlos Belfort] Afecta_hito (0,1) - RE-24 (XOR con Afecta_tramo) por trigger
@@ -114,5 +114,5 @@ CREATE TABLE prorroga (
   CONSTRAINT pk_prorroga PRIMARY KEY (numero_reporte, fecha_hora_registro),
   CONSTRAINT fk_prorroga_incidencia FOREIGN KEY (numero_reporte)
     REFERENCES incidencia (numero_reporte) ON UPDATE CASCADE ON DELETE CASCADE,
-  CONSTRAINT ck_prorroga_justificacion CHECK (CHAR_LENGTH(TRIM(justificacion)) > 0)
+  CONSTRAINT dom_prorroga_justificacion CHECK (CHAR_LENGTH(TRIM(justificacion)) > 0)
 ) ENGINE=InnoDB;

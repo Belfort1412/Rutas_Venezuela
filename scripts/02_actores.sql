@@ -39,8 +39,8 @@ CREATE TABLE visitante (
   CONSTRAINT pk_visitante PRIMARY KEY (tipo_documento, numero_documento),
   CONSTRAINT fk_visitante_idioma FOREIGN KEY (idioma_nativo)
     REFERENCES idioma (nombre_idioma) ON UPDATE CASCADE ON DELETE RESTRICT,
-  CONSTRAINT ck_re05_visitante_doc CHECK (tipo_documento IN ('cédula', 'pasaporte')),
-  CONSTRAINT ck_re05_visitante_grupo CHECK (grupo_sanguineo IS NULL OR grupo_sanguineo IN
+  CONSTRAINT dom_visitante_tipo_documento CHECK (tipo_documento IN ('cédula', 'pasaporte')),
+  CONSTRAINT dom_visitante_grupo_sanguineo CHECK (grupo_sanguineo IS NULL OR grupo_sanguineo IN
     ('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'))
 ) ENGINE=InnoDB;
 
@@ -58,8 +58,8 @@ CREATE TABLE guia (
   zona_asignada     VARCHAR(150)  NOT NULL,
   contrasena        CHAR(64)      NOT NULL,
   CONSTRAINT pk_guia PRIMARY KEY (numero_rtn, codigo_licencia),
-  CONSTRAINT ck_re22_guia_anios CHECK (anios_trayectoria >= 0),
-  CONSTRAINT ck_re22_guia_tarifa CHECK (tarifa_horaria >= 0)
+  CONSTRAINT dom_guia_anios_trayectoria CHECK (anios_trayectoria >= 0),
+  CONSTRAINT dom_guia_tarifa_horaria CHECK (tarifa_horaria >= 0)
 ) ENGINE=InnoDB;
 
 -- [Autor: Carlos Belfort] Comercio. RE-22 como CHECK; RE-47 (AK razon_social) como UNIQUE.
@@ -75,8 +75,8 @@ CREATE TABLE comercio (
   contrasena          CHAR(64)     NOT NULL,
   CONSTRAINT pk_comercio PRIMARY KEY (rif),
   CONSTRAINT ak_re47_comercio_razon UNIQUE (razon_social),
-  CONSTRAINT ck_re22_comercio_aforo CHECK (aforo >= 1),
-  CONSTRAINT ck_re22_comercio_horario CHECK (hora_apertura < hora_cierre)
+  CONSTRAINT dom_comercio_aforo CHECK (aforo >= 1),
+  CONSTRAINT exp_comercio_r_22 CHECK (hora_apertura < hora_cierre)
 ) ENGINE=InnoDB;
 
 -- [Autor: Carlos Belfort] Institucion. RE-8 como CHECK; RE-47 (AK denominación) como UNIQUE.
@@ -92,7 +92,7 @@ CREATE TABLE institucion (
   contrasena              CHAR(64)     NOT NULL,
   CONSTRAINT pk_institucion PRIMARY KEY (rif),
   CONSTRAINT ak_re47_institucion_denominacion UNIQUE (denominacion_oficial),
-  CONSTRAINT ck_re08_institucion_nivel CHECK (nivel_territorial IN ('nacional', 'estadal', 'municipal'))
+  CONSTRAINT dom_institucion_nivel_territorial CHECK (nivel_territorial IN ('nacional', 'estadal', 'municipal'))
 ) ENGINE=InnoDB;
 
 -- [Autor: Carlos Belfort] Domina: Guia N:M Idioma (todo guía >= 1 idioma: trigger/procedimiento)

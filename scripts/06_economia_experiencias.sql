@@ -40,10 +40,10 @@ CREATE TABLE experiencia (
     REFERENCES guia (numero_rtn, codigo_licencia) ON UPDATE CASCADE ON DELETE RESTRICT,
   CONSTRAINT fk_experiencia_ruta FOREIGN KEY (estado_ruta, municipio_ruta, nombre_ruta)
     REFERENCES ruta (estado_origen, municipio_origen, nombre_ruta) ON UPDATE CASCADE ON DELETE RESTRICT,
-  CONSTRAINT ck_re15_experiencia_fechas CHECK (fecha_vencimiento > fecha_activacion),
-  CONSTRAINT ck_re15_experiencia_cupo CHECK (cupo_maximo >= 1),
-  CONSTRAINT ck_re15_experiencia_descuento CHECK (descuento_porcentaje BETWEEN 0 AND 100),
-  CONSTRAINT ck_re15_experiencia_precio CHECK (precio_total >= 0)
+  CONSTRAINT exp_experiencia_r_15 CHECK (fecha_vencimiento > fecha_activacion),
+  CONSTRAINT dom_experiencia_cupo_maximo CHECK (cupo_maximo >= 1),
+  CONSTRAINT dom_experiencia_descuento_porcentaje CHECK (descuento_porcentaje BETWEEN 0 AND 100),
+  CONSTRAINT dom_experiencia_precio_total CHECK (precio_total >= 0)
 ) ENGINE=InnoDB;
 
 -- [Autor: Carlos Belfort] Comprende: Experiencia N:M Hito

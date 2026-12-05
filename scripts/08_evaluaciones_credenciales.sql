@@ -18,9 +18,9 @@ CREATE TABLE evaluacion (
   CONSTRAINT pk_evaluacion PRIMARY KEY (codigo_resena),
   CONSTRAINT fk_evaluacion_visitante FOREIGN KEY (tipo_documento, numero_documento)
     REFERENCES visitante (tipo_documento, numero_documento) ON UPDATE CASCADE ON DELETE CASCADE,
-  CONSTRAINT ck_re19_evaluacion_calificacion CHECK (calificacion BETWEEN 1 AND 5),
-  CONSTRAINT ck_re19_evaluacion_seguridad CHECK (seguridad_percibida BETWEEN 1 AND 5),
-  CONSTRAINT ck_re43_evaluacion_verificada CHECK (recorrido_verificado = TRUE)
+  CONSTRAINT dom_evaluacion_calificacion CHECK (calificacion BETWEEN 1 AND 5),
+  CONSTRAINT dom_evaluacion_seguridad_percibida CHECK (seguridad_percibida BETWEEN 1 AND 5),
+  CONSTRAINT dom_evaluacion_recorrido_verificado CHECK (recorrido_verificado = TRUE)
 ) ENGINE=InnoDB;
 
 -- [Autor: Carlos Belfort] Evalua_ruta (0,1) / Evalua_hito (0,1). RE-25, RE-41, RE-42 por trigger.
@@ -64,10 +64,10 @@ CREATE TABLE credencial (
   CONSTRAINT pk_credencial PRIMARY KEY (codigo_verificacion),
   CONSTRAINT fk_credencial_visitante FOREIGN KEY (tipo_documento, numero_documento)
     REFERENCES visitante (tipo_documento, numero_documento) ON UPDATE CASCADE ON DELETE RESTRICT,
-  CONSTRAINT ck_re04_credencial_estado CHECK (estado IN ('emitido', 'canjeado', 'cancelado', 'vencido')),
-  CONSTRAINT ck_re20_credencial_beneficiarios CHECK (cantidad_beneficiarios >= 1),
-  CONSTRAINT ck_re20_credencial_monto CHECK (monto >= 0),
-  CONSTRAINT ck_re33_credencial_canje CHECK ((estado = 'canjeado') = (fecha_hora_canje IS NOT NULL))
+  CONSTRAINT dom_credencial_estado CHECK (estado IN ('emitido', 'canjeado', 'cancelado', 'vencido')),
+  CONSTRAINT dom_credencial_cantidad_beneficiarios CHECK (cantidad_beneficiarios >= 1),
+  CONSTRAINT dom_credencial_monto CHECK (monto >= 0),
+  CONSTRAINT exp_credencial_r_33 CHECK ((estado = 'canjeado') = (fecha_hora_canje IS NOT NULL))
 ) ENGINE=InnoDB;
 
 -- [Autor: Carlos Belfort] Reserva_hito (0,1) / Reserva_servicio (0,1). RE-26 y RE-35 por trigger.
