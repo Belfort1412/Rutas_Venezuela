@@ -23,9 +23,9 @@ CREATE TABLE ruta (
     REFERENCES municipio (nombre_estado, nombre_municipio) ON UPDATE CASCADE ON DELETE RESTRICT,
   CONSTRAINT fk_ruta_creador FOREIGN KEY (tipo_documento_creador, numero_documento_creador)
     REFERENCES visitante (tipo_documento, numero_documento),
-  CONSTRAINT ck_re23_ruta_duracion CHECK (duracion_estimada > 0),
-  CONSTRAINT ck_ruta_dificultad CHECK (nivel_dificultad IN ('baja', 'media', 'alta')),
-  CONSTRAINT ck_ruta_tipo_creador CHECK (
+  CONSTRAINT dom_ruta_duracion_estimada CHECK (duracion_estimada > 0),
+  CONSTRAINT dom_ruta_nivel_dificultad CHECK (nivel_dificultad IN ('baja', 'media', 'alta')),
+  CONSTRAINT exp_ruta_tipo_creador CHECK (
     (tipo = 'fija' AND tipo_documento_creador IS NULL AND numero_documento_creador IS NULL) OR
     (tipo = 'dinámica' AND tipo_documento_creador IS NOT NULL AND numero_documento_creador IS NOT NULL))
 ) ENGINE=InnoDB;
@@ -63,8 +63,8 @@ CREATE TABLE incluye (
   CONSTRAINT fk_incluye_hito FOREIGN KEY (estado_hito, municipio_hito, parroquia_hito, nombre_hito)
     REFERENCES hito (nombre_estado, nombre_municipio, nombre_parroquia, nombre_hito)
     ON UPDATE CASCADE ON DELETE RESTRICT,
-  CONSTRAINT ck_re37_incluye_orden CHECK (orden >= 1),
-  CONSTRAINT ck_re38_incluye_tiempo CHECK (
+  CONSTRAINT dom_incluye_orden CHECK (orden >= 1),
+  CONSTRAINT exp_incluye_r_38 CHECK (
     (orden = 1 AND tiempo_desde_anterior IS NULL) OR
     (orden > 1 AND tiempo_desde_anterior IS NOT NULL AND tiempo_desde_anterior >= 0))
 ) ENGINE=InnoDB;
@@ -112,8 +112,8 @@ CREATE TABLE recorrido (
     REFERENCES visitante (tipo_documento, numero_documento) ON UPDATE CASCADE ON DELETE CASCADE,
   CONSTRAINT fk_recorrido_ruta FOREIGN KEY (estado_ruta, municipio_ruta, nombre_ruta)
     REFERENCES ruta (estado_origen, municipio_origen, nombre_ruta) ON UPDATE CASCADE ON DELETE RESTRICT,
-  CONSTRAINT ck_re14_recorrido_fechas CHECK (fecha_fin IS NULL OR fecha_fin >= DATE(fecha_hora_inicio)),
-  CONSTRAINT ck_re39_recorrido_completado CHECK ((completado = TRUE) = (fecha_fin IS NOT NULL))
+  CONSTRAINT exp_recorrido_r_14 CHECK (fecha_fin IS NULL OR fecha_fin >= DATE(fecha_hora_inicio)),
+  CONSTRAINT exp_recorrido_r_39 CHECK ((completado = TRUE) = (fecha_fin IS NOT NULL))
 ) ENGINE=InnoDB;
 
 -- [Autor: Carlos Belfort] Paso: el visitante registra su paso por un hito (débil de Visitante)
