@@ -316,3 +316,71 @@ BEGIN
    ORDER BY c.nombre_categoria, r.estado_origen, r.nombre_ruta;
 END$$
 DELIMITER ;
+
+-- [Autor: Isaac Rodriguez] Consulta 6 completa (Q06): paradas de una ruta con el estado de su
+-- vía y las incidencias activas sobre sus tramos. CA02: una parada de transbordo no sirve
+-- para transbordar si su vía tiene cierre total o la parada no está activa.
+DELIMITER $$
+CREATE PROCEDURE sp_paradas_ruta(IN p_estado VARCHAR(60), IN p_municipio VARCHAR(100), IN p_ruta VARCHAR(150))
+BEGIN
+  SELECT pr.parada, pr.codigo_oficial, pr.modalidad, pr.estado_parada, p.accesibilidad,
+         TIME_FORMAT(p.hora_apertura, '%H:%i') AS abre, TIME_FORMAT(p.hora_cierre, '%H:%i') AS cierra,
+         pr.nombre_via, pr.tipo_via, pr.estado_via,
+         (SELECT COUNT(DISTINCT i.numero_reporte) FROM afecta_tramo t
+            JOIN incidencia i ON i.numero_reporte = t.numero_reporte
+           WHERE t.estado_via = p.estado_via AND t.municipio_via = p.municipio_via
+             AND t.nombre_via = p.nombre_via AND i.estado = 'activo') AS incidencias_activas_via,
+         (pr.es_transbordo AND pr.estado_via <> 'cierre total' AND pr.estado_parada = 'activa') AS transbordo_disponible
+    FROM v_paradas_ruta pr
+    JOIN parada p ON p.codigo_oficial = pr.codigo_oficial
+   WHERE pr.estado_ruta = p_estado AND pr.municipio_ruta = p_municipio AND pr.nombre_ruta = p_ruta
+   ORDER BY pr.parada;
+END$$
+
+-- [Autor: Isaac Rodriguez] Q06 (parte incidencias): incidencias no resueltas que tocan la ruta,
+-- sea en uno de sus hitos o en la vía de una de sus paradas. 'preliminar' = aún sin verificar.
+CREATE PROCEDURE sp_incidencias_ruta(IN p_estado VARCHAR(60), IN p_municipio VARCHAR(100), IN p_ruta VARCHAR(150))
+BEGIN
+  SELECT i.numero_reporte, i.estado, i.severidad, 'hito' AS afecta, ah.nombre_hito AS lugar,
+         DATE(i.fecha_hora_deteccion) AS detectada, i.fecha_estimada_resolucion, i.narrativa
+    FROM incidencia i
+    JOIN afecta_hito ah ON ah.numero_reporte = i.numero_reporte
+    JOIN incluye inc ON inc.estado_hito = ah.estado_hito AND inc.municipio_hito = ah.municipio_hito
+                    AND inc.parroquia_hito = ah.parroquia_hito AND inc.nombre_hito = ah.nombre_hito
+   WHERE inc.estado_ruta = p_estado AND inc.municipio_ruta = p_municipio AND inc.nombre_ruta = p_ruta
+     AND i.estado <> 'resuelto'
+  UNION
+  SELECT i.numero_reporte, i.estado, i.severidad, 'vía', t.nombre_via,
+         DATE(i.fecha_hora_deteccion), i.fecha_estimada_resolucion, i.narrativa
+    FROM incidencia i
+    JOIN afecta_tramo t ON t.numero_reporte = i.numero_reporte
+    JOIN parada p ON p.estado_via = t.estado_via AND p.municipio_via = t.municipio_via AND p.nombre_via = t.nombre_via
+    JOIN sirve s ON s.codigo_parada = p.codigo_oficial
+   WHERE s.estado_ruta = p_estado AND s.municipio_ruta = p_municipio AND s.nombre_ruta = p_ruta
+     AND i.estado <> 'resuelto'
+   ORDER BY numero_reporte;
+END$$
+
+-- [Autor: Isaac Rodriguez] Consulta 3 (Q03): servicios que complementan los hitos de una ruta,
+-- desde una posición dada, y cuánto se tarda en llegar a cada uno. El tiempo se deriva de la
+-- propia ruta (suma de tiempo_desde_anterior entre la posición de partida y el hito).
+CREATE PROCEDURE sp_servicios_ruta(IN p_estado VARCHAR(60), IN p_municipio VARCHAR(100), IN p_ruta VARCHAR(150),
+  IN p_tipologia VARCHAR(60), IN p_desde_orden INT)
+BEGIN
+  DECLARE v_desde INT DEFAULT COALESCE(p_desde_orden, 1);
+  SELECT inc.orden AS posicion, inc.nombre_hito AS hito, s.nombre_servicio AS servicio, s.tipologia,
+         co.razon_social AS comercio,
+         CONCAT(TIME_FORMAT(co.hora_apertura, '%H:%i'), '-', TIME_FORMAT(co.hora_cierre, '%H:%i')) AS horario_comercio,
+         fn_tiempo_hasta_hito(p_estado, p_municipio, p_ruta, inc.orden)
+           - fn_tiempo_hasta_hito(p_estado, p_municipio, p_ruta, v_desde) AS minutos_para_llegar
+    FROM incluye inc
+    JOIN complementa c ON c.estado_hito = inc.estado_hito AND c.municipio_hito = inc.municipio_hito
+                      AND c.parroquia_hito = inc.parroquia_hito AND c.nombre_hito = inc.nombre_hito
+    JOIN servicio s ON s.rif_comercio = c.rif_comercio AND s.nombre_servicio = c.nombre_servicio
+    JOIN comercio co ON co.rif = s.rif_comercio
+   WHERE inc.estado_ruta = p_estado AND inc.municipio_ruta = p_municipio AND inc.nombre_ruta = p_ruta
+     AND inc.orden >= v_desde
+     AND (p_tipologia IS NULL OR s.tipologia = p_tipologia)
+   ORDER BY inc.orden, s.nombre_servicio;
+END$$
+DELIMITER ;
