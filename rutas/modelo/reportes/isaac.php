@@ -219,4 +219,49 @@ return [
                      'nota' => 'Una ruta con varias categorías aparece una vez por cada una.']];
         },
     ],
+
+    'paradas_ruta' => [
+        'titulo'    => 'Paradas, vías e incidencias de una ruta',
+        'historia'  => 'Consulta 6 del enunciado (Q06)',
+        'dirigido'  => 'Visitante y guía',
+        'proposito' => 'Saber qué paradas sirven a la ruta, si sus vías están operativas y qué incidencias la afectan antes de salir.',
+        'filtros'   => [
+            'ruta' => ['etiqueta' => 'Ruta', 'tipo' => 'select', 'todos' => 'Elige una ruta',
+                       'opciones' => "SELECT CONCAT_WS('|', estado_origen, municipio_origen, nombre_ruta),
+                                             CONCAT(nombre_ruta, ' (', estado_origen, ')') FROM ruta ORDER BY 2"],
+        ],
+        'secciones' => function ($f, $con) {
+            $k = explode('|', $f['ruta'] ?? '');
+            if (count($k) !== 3) return [['titulo' => 'Paradas', 'filas' => [], 'nota' => 'Elige una ruta y genera el reporte.']];
+            return [['titulo' => 'Paradas de la ruta', 'filas' => $con->consultar("CALL sp_paradas_ruta(?, ?, ?)", $k),
+                     'nota' => 'Transbordo disponible = 1 solo si la parada es de transbordo, está activa y su vía no tiene cierre total.'],
+                    ['titulo' => 'Incidencias no resueltas en la ruta', 'filas' => $con->consultar("CALL sp_incidencias_ruta(?, ?, ?)", $k),
+                     'nota' => 'activo = verificada por la autoridad; preliminar = reportada, aún sin verificar.']];
+        },
+    ],
+
+    'servicios_ruta' => [
+        'titulo'    => 'Servicios a lo largo de una ruta',
+        'historia'  => 'Consulta 3 del enunciado (Q03)',
+        'dirigido'  => 'Visitante',
+        'proposito' => 'Ver qué servicios hay junto a los hitos de la ruta y cuánto falta para llegar a cada uno desde donde estoy.',
+        'filtros'   => [
+            'ruta'      => ['etiqueta' => 'Ruta', 'tipo' => 'select', 'todos' => 'Elige una ruta',
+                            'opciones' => "SELECT CONCAT_WS('|', estado_origen, municipio_origen, nombre_ruta),
+                                                  CONCAT(nombre_ruta, ' (', estado_origen, ')') FROM ruta ORDER BY 2"],
+            'tipologia' => ['etiqueta' => 'Tipo de servicio', 'tipo' => 'select', 'todos' => 'Todos',
+                            'opciones' => "SELECT DISTINCT tipologia, tipologia FROM servicio ORDER BY 1"],
+            'desde'     => ['etiqueta' => 'Estoy en', 'tipo' => 'select', 'todos' => 'El inicio de la ruta',
+                            'opciones' => ['2' => 'Hito 2', '3' => 'Hito 3', '4' => 'Hito 4', '5' => 'Hito 5',
+                                           '6' => 'Hito 6', '7' => 'Hito 7', '8' => 'Hito 8']],
+        ],
+        'secciones' => function ($f, $con) {
+            $k = explode('|', $f['ruta'] ?? '');
+            if (count($k) !== 3) return [['titulo' => 'Servicios', 'filas' => [], 'nota' => 'Elige una ruta y genera el reporte.']];
+            $desde = ctype_digit($f['desde'] ?? '') ? $f['desde'] : '';
+            $filas = $con->consultar("CALL sp_servicios_ruta(?, ?, ?, ?, ?)", array_merge($k, [$f['tipologia'] ?? '', $desde]));
+            return [['titulo' => 'Servicios por hito', 'filas' => $filas,
+                     'nota' => 'Minutos para llegar = tiempo estimado por la ruta desde la posición elegida hasta el hito del servicio.']];
+        },
+    ],
 ];
