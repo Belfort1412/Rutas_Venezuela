@@ -259,3 +259,60 @@ BEGIN
    ORDER BY minutos_desde_hora_ideal, v.calificacion_promedio DESC, r.duracion_estimada;
 END$$
 DELIMITER ;
+
+-- [Autor: Isaac Rodriguez] Consulta 1 (Q01): ficha de un hito y todas las rutas, fijas o
+-- dinámicas, en las que aparece (CA01). Una fila por ruta; si el hito no está en ninguna,
+-- sale una sola fila con la ruta vacía.
+DELIMITER $$
+CREATE PROCEDURE sp_ficha_hito(IN p_estado VARCHAR(60), IN p_municipio VARCHAR(100),
+  IN p_parroquia VARCHAR(100), IN p_hito VARCHAR(150))
+BEGIN
+  SELECT h.nombre_hito, h.nombre_estado, h.nombre_municipio, h.nombre_parroquia,
+         h.estado_operativo, h.libre_acceso, h.latitud, h.longitud, h.elevacion,
+         (SELECT GROUP_CONCAT(pe.nombre_categoria ORDER BY pe.nombre_categoria SEPARATOR ', ')
+            FROM pertenece pe
+           WHERE pe.estado_hito = h.nombre_estado AND pe.municipio_hito = h.nombre_municipio
+             AND pe.parroquia_hito = h.nombre_parroquia AND pe.nombre_hito = h.nombre_hito) AS categorias,
+         (SELECT GROUP_CONCAT(CONCAT(ho.dia_semana, ' ', TIME_FORMAT(ho.hora_apertura, '%H:%i'), '-',
+                                     TIME_FORMAT(ho.hora_cierre, '%H:%i'))
+                             ORDER BY FIELD(ho.dia_semana, 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'),
+                                      ho.hora_apertura SEPARATOR ', ')
+            FROM horario ho
+           WHERE ho.estado_hito = h.nombre_estado AND ho.municipio_hito = h.nombre_municipio
+             AND ho.parroquia_hito = h.nombre_parroquia AND ho.nombre_hito = h.nombre_hito) AS horario,
+         r.nombre_ruta AS ruta, r.tipo AS tipo_ruta, r.estado_origen AS estado_ruta, r.municipio_origen AS municipio_ruta,
+         i.orden AS posicion_en_ruta,
+         fn_tiempo_hasta_hito(i.estado_ruta, i.municipio_ruta, i.nombre_ruta, i.orden) AS minutos_desde_inicio
+    FROM hito h
+    LEFT JOIN incluye i ON i.estado_hito = h.nombre_estado AND i.municipio_hito = h.nombre_municipio
+                       AND i.parroquia_hito = h.nombre_parroquia AND i.nombre_hito = h.nombre_hito
+    LEFT JOIN ruta r ON r.estado_origen = i.estado_ruta AND r.municipio_origen = i.municipio_ruta
+                    AND r.nombre_ruta = i.nombre_ruta
+   WHERE h.nombre_estado = p_estado AND h.nombre_municipio = p_municipio
+     AND h.nombre_parroquia = p_parroquia AND h.nombre_hito = p_hito
+   ORDER BY r.tipo, r.nombre_ruta;
+END$$
+
+-- [Autor: Isaac Rodriguez] Consulta 2 (Q02): rutas de una categoría en un estado o municipio.
+-- La categoría es de la ruta (relación clasifica del ERE). Una ruta está "en" el territorio
+-- si sale de él o si alguno de sus hitos queda dentro. Filtros en NULL no se aplican.
+CREATE PROCEDURE sp_rutas_por_categoria(IN p_categoria VARCHAR(60), IN p_estado VARCHAR(60),
+  IN p_municipio VARCHAR(100))
+BEGIN
+  SELECT c.nombre_categoria AS categoria, r.nombre_ruta, r.tipo, r.estado_origen, r.municipio_origen,
+         r.duracion_estimada, r.nivel_dificultad,
+         (SELECT COUNT(*) FROM incluye i
+           WHERE i.estado_ruta = r.estado_origen AND i.municipio_ruta = r.municipio_origen
+             AND i.nombre_ruta = r.nombre_ruta) AS hitos
+    FROM ruta r
+    JOIN clasifica c ON c.estado_ruta = r.estado_origen AND c.municipio_ruta = r.municipio_origen
+                    AND c.nombre_ruta = r.nombre_ruta
+   WHERE (p_categoria IS NULL OR c.nombre_categoria = p_categoria)
+     AND (p_estado IS NULL OR (r.estado_origen = p_estado AND (p_municipio IS NULL OR r.municipio_origen = p_municipio))
+          OR EXISTS (SELECT 1 FROM incluye i
+                      WHERE i.estado_ruta = r.estado_origen AND i.municipio_ruta = r.municipio_origen
+                        AND i.nombre_ruta = r.nombre_ruta AND i.estado_hito = p_estado
+                        AND (p_municipio IS NULL OR i.municipio_hito = p_municipio)))
+   ORDER BY c.nombre_categoria, r.estado_origen, r.nombre_ruta;
+END$$
+DELIMITER ;
