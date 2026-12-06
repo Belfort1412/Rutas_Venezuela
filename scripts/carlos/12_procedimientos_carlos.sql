@@ -147,37 +147,6 @@ BEGIN
   INSERT INTO prorroga VALUES (p_numero, NOW(), p_nueva, p_justificacion);
 END$$
 
--- [Autor: Carlos Belfort] RE-26/RE-35: emite una credencial para un hito pagado
-CREATE PROCEDURE sp_emitir_credencial_hito(IN p_codigo VARCHAR(30), IN p_tipo_doc VARCHAR(10), IN p_num_doc VARCHAR(20),
-  IN p_visita DATETIME, IN p_monto DECIMAL(10,2), IN p_beneficiarios INT,
-  IN p_estado VARCHAR(60), IN p_municipio VARCHAR(100), IN p_parroquia VARCHAR(100), IN p_hito VARCHAR(150))
-BEGIN
-  DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
-  START TRANSACTION;
-  INSERT INTO credencial VALUES (p_codigo, p_tipo_doc, p_num_doc, p_visita, NULL, p_monto, p_beneficiarios, 'emitido');
-  INSERT INTO reserva_hito VALUES (p_codigo, p_estado, p_municipio, p_parroquia, p_hito);
-  COMMIT;
-END$$
-
--- [Autor: Carlos Belfort] RE-26: emite una credencial para un servicio
-CREATE PROCEDURE sp_emitir_credencial_servicio(IN p_codigo VARCHAR(30), IN p_tipo_doc VARCHAR(10), IN p_num_doc VARCHAR(20),
-  IN p_visita DATETIME, IN p_monto DECIMAL(10,2), IN p_beneficiarios INT,
-  IN p_rif VARCHAR(15), IN p_servicio VARCHAR(150))
-BEGIN
-  DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
-  START TRANSACTION;
-  INSERT INTO credencial VALUES (p_codigo, p_tipo_doc, p_num_doc, p_visita, NULL, p_monto, p_beneficiarios, 'emitido');
-  INSERT INTO reserva_servicio VALUES (p_codigo, p_rif, p_servicio);
-  COMMIT;
-END$$
-
--- [Autor: Carlos Belfort] Credenciales emitidas cuya fecha ya pasó pasan a 'vencido'
-CREATE PROCEDURE sp_vencer_credenciales()
-BEGIN
-  UPDATE credencial SET estado = 'vencido'
-   WHERE estado = 'emitido' AND DATE(fecha_hora_visita) < CURRENT_DATE;
-END$$
-
 DELIMITER ;
 
 -- [Autor: Carlos Belfort] RE-31: incidencias activas con el plazo (y prórrogas) superado

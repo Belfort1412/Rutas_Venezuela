@@ -73,16 +73,8 @@ GRANT INSERT, DELETE ON rutasvenezuela.clasifica TO rol_visitante;
 GRANT SELECT, INSERT ON rutasvenezuela.paso TO rol_visitante;
 GRANT SELECT, INSERT, UPDATE ON rutasvenezuela.recorrido TO rol_visitante;
 GRANT SELECT, UPDATE ON rutasvenezuela.requiere TO rol_visitante;
-GRANT SELECT ON rutasvenezuela.evaluacion TO rol_visitante;
-GRANT SELECT ON rutasvenezuela.evalua_ruta TO rol_visitante;
-GRANT SELECT ON rutasvenezuela.evalua_hito TO rol_visitante;
 GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_reordenar_hito TO rol_visitante;
-GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_evaluar_ruta TO rol_visitante;
-GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_evaluar_hito TO rol_visitante;
-GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_emitir_credencial_hito TO rol_visitante;
-GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_emitir_credencial_servicio TO rol_visitante;
 GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_reportar_incidencia TO rol_visitante;
-GRANT EXECUTE ON FUNCTION rutasvenezuela.fn_validar_credencial TO rol_visitante;
 
 -- ---------------------------------------------------------------------
 -- [Autor: Carlos Belfort] rol_comercio: gestiona sus servicios y experiencias; canjea credenciales
@@ -93,11 +85,7 @@ GRANT INSERT, DELETE ON rutasvenezuela.complementa TO rol_comercio;
 GRANT UPDATE, DELETE ON rutasvenezuela.experiencia TO rol_comercio;
 GRANT INSERT, DELETE ON rutasvenezuela.comprende TO rol_comercio;
 GRANT INSERT, DELETE ON rutasvenezuela.incorpora TO rol_comercio;
-GRANT SELECT ON rutasvenezuela.credencial TO rol_comercio;
-GRANT SELECT ON rutasvenezuela.reserva_servicio TO rol_comercio;
 GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_crear_experiencia TO rol_comercio;
-GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_canjear_credencial TO rol_comercio;
-GRANT EXECUTE ON FUNCTION rutasvenezuela.fn_validar_credencial TO rol_comercio;
 
 -- Cuentas de la aplicación para estos roles
 DROP USER IF EXISTS 'rv_admin'@'localhost';

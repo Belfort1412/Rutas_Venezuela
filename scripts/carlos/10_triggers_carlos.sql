@@ -1,5 +1,5 @@
 -- =====================================================================
--- 10_triggers_carlos.sql: triggers de las restricciones a su cargo (35 triggers)
+-- 10_triggers_carlos.sql: triggers de las restricciones a su cargo (29 triggers)
 -- Autor: Carlos Belfort
 -- Gestor: MariaDB 10.4 / MySQL 8 (probado en ambos)
 -- =====================================================================
@@ -304,48 +304,6 @@ BEGIN
   END IF;
   IF NEW.nueva_fecha_estimada <= v_fecha OR (v_max IS NOT NULL AND NEW.nueva_fecha_estimada <= v_max) THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'RE-12: la nueva fecha debe superar la estimada y las prórrogas anteriores';
-  END IF;
-END$$
-
--- [Autor: Carlos Belfort (RE-26) e Isaac Rodriguez (RE-35)] Reserva exclusiva; la de hito solo para recinto pagado
-CREATE TRIGGER trg_re35_reserva_hito_bi BEFORE INSERT ON reserva_hito FOR EACH ROW
-BEGIN
-  IF EXISTS (SELECT 1 FROM reserva_servicio WHERE codigo_verificacion = NEW.codigo_verificacion) THEN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'RE-26: la credencial ya reserva un servicio';
-  END IF;
-  IF (SELECT libre_acceso FROM hito WHERE nombre_estado = NEW.estado_hito AND nombre_municipio = NEW.municipio_hito
-      AND nombre_parroquia = NEW.parroquia_hito AND nombre_hito = NEW.nombre_hito) = TRUE THEN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'RE-35: un hito de libre acceso no emite credenciales';
-  END IF;
-END$$
-
-CREATE TRIGGER trg_re26_reserva_servicio_bi BEFORE INSERT ON reserva_servicio FOR EACH ROW
-BEGIN
-  IF EXISTS (SELECT 1 FROM reserva_hito WHERE codigo_verificacion = NEW.codigo_verificacion) THEN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'RE-26: la credencial ya reserva un hito';
-  END IF;
-END$$
-
-CREATE TRIGGER trg_re26_reserva_hito_bd BEFORE DELETE ON reserva_hito FOR EACH ROW
-BEGIN
-  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'RE-26: elimine o cancele la credencial completa';
-END$$
-CREATE TRIGGER trg_re26_reserva_servicio_bd BEFORE DELETE ON reserva_servicio FOR EACH ROW
-BEGIN
-  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'RE-26: elimine o cancele la credencial completa';
-END$$
-
--- [Autor: Carlos Belfort] Categoría VALIDADOR: un solo validador por credencial
-CREATE TRIGGER trg_valida_comercio_bi BEFORE INSERT ON valida_comercio FOR EACH ROW
-BEGIN
-  IF EXISTS (SELECT 1 FROM valida_guia WHERE codigo_verificacion = NEW.codigo_verificacion) THEN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La credencial ya fue validada por un guía';
-  END IF;
-END$$
-CREATE TRIGGER trg_valida_guia_bi BEFORE INSERT ON valida_guia FOR EACH ROW
-BEGIN
-  IF EXISTS (SELECT 1 FROM valida_comercio WHERE codigo_verificacion = NEW.codigo_verificacion) THEN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La credencial ya fue validada por un comercio';
   END IF;
 END$$
 
