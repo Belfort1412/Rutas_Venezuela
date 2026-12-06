@@ -166,4 +166,57 @@ return [
                              . '"Hitos no disponibles" avisa si algún hito de la ruta está cerrado o en restauración.']];
         },
     ],
+
+    'ficha_hito' => [
+        'titulo'    => 'Ficha de un hito y sus rutas',
+        'historia'  => 'Consulta 1 del enunciado (Q01)',
+        'dirigido'  => 'Visitante e institución',
+        'proposito' => 'Ver los datos de un hito, sus categorías y horario, y todas las rutas fijas o dinámicas donde aparece.',
+        'filtros'   => [
+            'hito' => ['etiqueta' => 'Hito', 'tipo' => 'select', 'todos' => 'Elige un hito',
+                       'opciones' => "SELECT CONCAT_WS('|', nombre_estado, nombre_municipio, nombre_parroquia, nombre_hito),
+                                             CONCAT(nombre_hito, ' (', nombre_estado, ')') FROM hito ORDER BY 2"],
+        ],
+        'secciones' => function ($f, $con) {
+            $k = explode('|', $f['hito'] ?? '');
+            if (count($k) !== 4) return [['titulo' => 'Ficha', 'filas' => [], 'nota' => 'Elige un hito y genera el reporte.']];
+            $filas = $con->consultar("CALL sp_ficha_hito(?, ?, ?, ?)", $k);
+            $ficha = $filas ? [array_slice($filas[0], 0, 11)] : [];
+            $rutas = array_values(array_filter(array_map(fn($x) => array_slice($x, 11), $filas), fn($x) => $x['ruta'] !== null));
+            return [['titulo' => 'Ficha', 'filas' => $ficha],
+                    ['titulo' => 'Rutas donde aparece', 'filas' => $rutas,
+                     'nota' => 'Minutos desde inicio = tiempo estimado desde el primer hito de la ruta hasta este.']];
+        },
+    ],
+
+    'rutas_categoria' => [
+        'titulo'    => 'Rutas por categoría y territorio',
+        'historia'  => 'Consulta 2 del enunciado (Q02)',
+        'dirigido'  => 'Visitante e institución',
+        'proposito' => 'Encontrar las rutas de una categoría que salen de un estado o municipio o pasan por él.',
+        'filtros'   => [
+            'categoria'  => ['etiqueta' => 'Categoría', 'tipo' => 'select', 'todos' => 'Todas las categorías',
+                             'opciones' => "SELECT nombre_categoria, nombre_categoria FROM categoria ORDER BY 1"],
+            'territorio' => ['etiqueta' => 'Estado o municipio', 'tipo' => 'select', 'todos' => 'Todo el país',
+                             'opciones' => "SELECT nombre_estado, nombre_estado, nombre_estado AS orden FROM estado
+                                            UNION ALL
+                                            SELECT CONCAT(nombre_estado, '|', nombre_municipio),
+                                                   CONCAT('· ', nombre_municipio, ' (', nombre_estado, ')'),
+                                                   CONCAT(nombre_estado, '|', nombre_municipio) FROM municipio
+                                            ORDER BY 3"],
+        ],
+        'secciones' => function ($f, $con) {
+            $t = explode('|', $f['territorio'] ?? '');
+            $filas = $con->consultar("CALL sp_rutas_por_categoria(?, ?, ?)",
+                [$f['categoria'] ?? '', $t[0], $t[1] ?? '']);
+            $porCategoria = [];
+            foreach ($filas as $x) {
+                $porCategoria[$x['categoria']] = ['categoria' => $x['categoria'],
+                                                  'rutas' => ($porCategoria[$x['categoria']]['rutas'] ?? 0) + 1];
+            }
+            return [['titulo' => 'Rutas por categoría', 'filas' => array_values($porCategoria), 'grafico' => ['categoria', 'rutas']],
+                    ['titulo' => 'Detalle', 'filas' => $filas,
+                     'nota' => 'Una ruta con varias categorías aparece una vez por cada una.']];
+        },
+    ],
 ];
