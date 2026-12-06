@@ -138,4 +138,32 @@ return [
             return $r;
         },
     ],
+
+    'recomendador' => [
+        'titulo'    => 'Recomendador de rutas',
+        'historia'  => 'VA01',
+        'dirigido'  => 'Visitante',
+        'proposito' => 'Sugerir rutas fijas según el tiempo disponible, el modo de movilidad, los intereses y la hora de inicio.',
+        'filtros'   => [
+            'estado'    => ['etiqueta' => 'Estado', 'tipo' => 'select', 'todos' => 'Todos los estados',
+                            'opciones' => "SELECT nombre_estado, nombre_estado FROM estado ORDER BY 1"],
+            'categoria' => ['etiqueta' => 'Interés', 'tipo' => 'select', 'todos' => 'Cualquier categoría',
+                            'opciones' => "SELECT nombre_categoria, nombre_categoria FROM categoria ORDER BY 1"],
+            'modo'      => ['etiqueta' => 'Me muevo en', 'tipo' => 'select', 'todos' => 'Cualquier modo',
+                            'opciones' => "SELECT nombre_modo, nombre_modo FROM modo ORDER BY 1"],
+            'minutos'   => ['etiqueta' => 'Tiempo disponible', 'tipo' => 'select', 'todos' => 'Sin límite',
+                            'opciones' => ['60' => '1 hora', '90' => '1 hora y media', '120' => '2 horas',
+                                           '180' => '3 horas', '240' => '4 horas', '300' => '5 horas', '480' => '8 horas']],
+            'hora'      => ['etiqueta' => 'Hora de inicio', 'tipo' => 'time'],
+        ],
+        'secciones' => function ($f, $con) {
+            $hora = preg_match('/^\d{2}:\d{2}$/', $f['hora'] ?? '') ? $f['hora'] : '';
+            $min  = ctype_digit($f['minutos'] ?? '') ? $f['minutos'] : '';
+            $filas = $con->consultar("CALL sp_recomendar_rutas(?, ?, ?, ?, ?)",
+                [$f['estado'] ?? '', $f['categoria'] ?? '', $f['modo'] ?? '', $min, $hora]);
+            return [['titulo' => 'Rutas recomendadas', 'filas' => $filas,
+                     'nota' => 'Orden: primero las que mejor encajan con la hora de inicio, luego las mejor calificadas. '
+                             . '"Hitos no disponibles" avisa si algún hito de la ruta está cerrado o en restauración.']];
+        },
+    ],
 ];
