@@ -107,3 +107,9 @@ GRANT SELECT ON rutasvenezuela.reserva_servicio TO rol_comercio;
 GRANT SELECT ON rutasvenezuela.reserva_hito TO rol_comercio;
 GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_canjear_credencial TO rol_comercio;
 GRANT EXECUTE ON FUNCTION rutasvenezuela.fn_validar_credencial TO rol_comercio;
+
+-- ---------------------------------------------------------------------
+-- [Autor: Isaac Rodriguez] Consultas del recorrido (VA01, Q01, Q02, Q03 y Q06) para todo
+-- el que tenga rol_consulta: visitante, comercio, guía e institución.
+-- ---------------------------------------------------------------------
+GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_recomendar_rutas TO rol_consulta;
