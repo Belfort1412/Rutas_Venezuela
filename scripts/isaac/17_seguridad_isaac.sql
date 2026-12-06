@@ -115,3 +115,6 @@ GRANT EXECUTE ON FUNCTION rutasvenezuela.fn_validar_credencial TO rol_comercio;
 GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_recomendar_rutas TO rol_consulta;
 GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_ficha_hito TO rol_consulta;
 GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_rutas_por_categoria TO rol_consulta;
+GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_paradas_ruta TO rol_consulta;
+GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_incidencias_ruta TO rol_consulta;
+GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_servicios_ruta TO rol_consulta;
