@@ -215,3 +215,47 @@ SELECT r.estado_origen, r.municipio_origen, r.nombre_ruta, r.tipo,
 CREATE EVENT ev_vencer_credenciales
   ON SCHEDULE EVERY 1 DAY STARTS (CURRENT_DATE + INTERVAL 1 DAY)
   DO CALL sp_vencer_credenciales();
+
+-- [Autor: Isaac Rodriguez] VA01: recomienda rutas fijas según tiempo disponible, modo de
+-- movilidad, interés (categoría) y hora de inicio. Las dinámicas no entran: son el plan
+-- personal de un visitante. Un modo sirve si alguna parada de la ruta está sobre una vía
+-- que lo permite. Primero las de horario más cercano a la hora pedida, luego las mejor
+-- calificadas. Cualquier filtro en NULL no se aplica.
+DELIMITER $$
+CREATE PROCEDURE sp_recomendar_rutas(IN p_estado VARCHAR(60), IN p_categoria VARCHAR(60),
+  IN p_modo VARCHAR(30), IN p_minutos INT, IN p_hora TIME)
+BEGIN
+  SELECT r.estado_origen, r.municipio_origen, r.nombre_ruta, r.duracion_estimada,
+         r.mejor_horario_inicio, r.nivel_dificultad,
+         (SELECT GROUP_CONCAT(c.nombre_categoria ORDER BY c.nombre_categoria SEPARATOR ', ')
+            FROM clasifica c
+           WHERE c.estado_ruta = r.estado_origen AND c.municipio_ruta = r.municipio_origen
+             AND c.nombre_ruta = r.nombre_ruta) AS categorias,
+         (SELECT COUNT(*) FROM incluye i
+            JOIN hito h ON h.nombre_estado = i.estado_hito AND h.nombre_municipio = i.municipio_hito
+                       AND h.nombre_parroquia = i.parroquia_hito AND h.nombre_hito = i.nombre_hito
+           WHERE i.estado_ruta = r.estado_origen AND i.municipio_ruta = r.municipio_origen
+             AND i.nombre_ruta = r.nombre_ruta AND h.estado_operativo <> 'disponible') AS hitos_no_disponibles,
+         v.calificacion_promedio, v.total_resenas,
+         ABS(TIME_TO_SEC(TIMEDIFF(r.mejor_horario_inicio, COALESCE(p_hora, r.mejor_horario_inicio)))) DIV 60
+           AS minutos_desde_hora_ideal
+    FROM ruta r
+    JOIN v_valoracion_rutas v ON v.estado_origen = r.estado_origen AND v.municipio_origen = r.municipio_origen
+                             AND v.nombre_ruta = r.nombre_ruta
+   WHERE r.tipo = 'fija'
+     AND (p_estado IS NULL OR r.estado_origen = p_estado)
+     AND (p_minutos IS NULL OR r.duracion_estimada <= p_minutos)
+     AND (p_categoria IS NULL OR EXISTS (
+           SELECT 1 FROM clasifica c
+            WHERE c.estado_ruta = r.estado_origen AND c.municipio_ruta = r.municipio_origen
+              AND c.nombre_ruta = r.nombre_ruta AND c.nombre_categoria = p_categoria))
+     AND (p_modo IS NULL OR EXISTS (
+           SELECT 1 FROM sirve s
+             JOIN parada p ON p.codigo_oficial = s.codigo_parada
+             JOIN permite pm ON pm.estado_via = p.estado_via AND pm.municipio_via = p.municipio_via
+                            AND pm.nombre_via = p.nombre_via
+            WHERE s.estado_ruta = r.estado_origen AND s.municipio_ruta = r.municipio_origen
+              AND s.nombre_ruta = r.nombre_ruta AND pm.nombre_modo = p_modo))
+   ORDER BY minutos_desde_hora_ideal, v.calificacion_promedio DESC, r.duracion_estimada;
+END$$
+DELIMITER ;
