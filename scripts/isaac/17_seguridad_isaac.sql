@@ -118,3 +118,6 @@ GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_rutas_por_categoria TO rol_consulta
 GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_paradas_ruta TO rol_consulta;
 GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_incidencias_ruta TO rol_consulta;
 GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_servicios_ruta TO rol_consulta;
+
+-- [Autor: Isaac Rodriguez] Consulta 4: comentarios de una ruta para todo el que tenga rol_consulta.
+GRANT EXECUTE ON PROCEDURE rutasvenezuela.sp_comentarios_ruta TO rol_consulta;

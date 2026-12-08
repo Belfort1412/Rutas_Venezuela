@@ -144,7 +144,9 @@ BEGIN
   COMMIT;
 END$$
 
--- [Autor: Isaac Rodriguez] Consulta 5: hitos y recursos 3D cercanos a un punto (radio en metros)
+-- [Autor: Isaac Rodriguez] Consulta 5: hitos y recursos 3D cercanos a un punto (radio en metros).
+-- Un grado de latitud mide unos 111 km: el BETWEEN usa idx_hito_coordenadas para no calcular
+-- la distancia de todos los hitos.
 CREATE PROCEDURE sp_hitos_cercanos(IN p_lat DECIMAL(9,6), IN p_lon DECIMAL(9,6), IN p_elev DECIMAL(8,2), IN p_radio_m DECIMAL(10,2))
 BEGIN
   SELECT h.nombre_estado, h.nombre_municipio, h.nombre_parroquia, h.nombre_hito, h.estado_operativo,
@@ -155,7 +157,8 @@ BEGIN
     FROM hito h
     LEFT JOIN anclaje a ON a.estado_hito = h.nombre_estado AND a.municipio_hito = h.nombre_municipio
                        AND a.parroquia_hito = h.nombre_parroquia AND a.nombre_hito = h.nombre_hito
-   WHERE fn_distancia_m(p_lat, p_lon, p_elev, h.latitud, h.longitud, h.elevacion) <= p_radio_m
+   WHERE h.latitud BETWEEN p_lat - p_radio_m / 111000 AND p_lat + p_radio_m / 111000
+     AND fn_distancia_m(p_lat, p_lon, p_elev, h.latitud, h.longitud, h.elevacion) <= p_radio_m
    ORDER BY distancia_hito_m;
 END$$
 
@@ -382,5 +385,20 @@ BEGIN
      AND inc.orden >= v_desde
      AND (p_tipologia IS NULL OR s.tipologia = p_tipologia)
    ORDER BY inc.orden, s.nombre_servicio;
+END$$
+DELIMITER ;
+
+DELIMITER $$
+-- [Autor: Isaac Rodriguez] Consulta 4 (Q04): valoraciones, seguridad percibida y comentarios
+-- que dejaron los visitantes sobre una ruta, de la más reciente a la más antigua.
+CREATE PROCEDURE sp_comentarios_ruta(IN p_estado VARCHAR(60), IN p_municipio VARCHAR(100), IN p_ruta VARCHAR(150))
+BEGIN
+  SELECT e.fecha_emision, CONCAT(v.primer_nombre, ' ', LEFT(v.primer_apellido, 1), '.') AS visitante,
+         v.pais_origen, e.calificacion, e.seguridad_percibida, e.opinion, e.recorrido_verificado
+    FROM evalua_ruta er
+    JOIN evaluacion e ON e.codigo_resena = er.codigo_resena
+    JOIN visitante v ON v.tipo_documento = e.tipo_documento AND v.numero_documento = e.numero_documento
+   WHERE er.estado_ruta = p_estado AND er.municipio_ruta = p_municipio AND er.nombre_ruta = p_ruta
+   ORDER BY e.fecha_emision DESC, e.codigo_resena;
 END$$
 DELIMITER ;

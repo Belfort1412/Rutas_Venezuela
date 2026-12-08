@@ -118,3 +118,7 @@ CREATE TABLE valida_guia (
   CONSTRAINT fk_valida_guia_guia FOREIGN KEY (numero_rtn, codigo_licencia)
     REFERENCES guia (numero_rtn, codigo_licencia) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;
+
+-- [Autor: Isaac Rodriguez] Índice para sp_vencer_credenciales y su evento diario, que buscan
+-- las credenciales en estado 'emitido' con la fecha de visita ya pasada.
+CREATE INDEX idx_credencial_estado_visita ON credencial (estado, fecha_hora_visita);

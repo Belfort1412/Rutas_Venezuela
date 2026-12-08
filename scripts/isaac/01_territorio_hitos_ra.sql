@@ -142,3 +142,7 @@ CREATE TABLE anclaje (
   CONSTRAINT dom_anclaje_radio_activacion_m CHECK (radio_activacion_m > 0),
   CONSTRAINT dom_anclaje_escala CHECK (escala > 0)
 ) ENGINE=InnoDB;
+
+-- [Autor: Isaac Rodriguez] Índice para la consulta 5 (hitos cercanos): sp_hitos_cercanos
+-- primero descarta por latitud los hitos que no pueden estar dentro del radio.
+CREATE INDEX idx_hito_coordenadas ON hito (latitud, longitud);
