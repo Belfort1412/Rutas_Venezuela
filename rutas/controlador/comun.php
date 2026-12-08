@@ -145,7 +145,7 @@ function menuActivo(...$paginas) {
  * la base guarda el valor original y el CSV exporta el valor sin formato).
  *  - estados y severidades como etiquetas de color,
  *  - fechas dd/mm/aaaa y horas sin segundos,
- *  - precios con dos decimales y $, porcentajes con %,
+ *  - precios con dos decimales y Bs. (moneda nacional), porcentajes con %,
  *  - columnas Sí/No (tinyint(1)) como etiqueta.
  */
 const COLORES_ESTADO = [
@@ -176,7 +176,7 @@ function formatoCelda($valor, $columna, $tipoCompleto = '', $largoMaximo = 0) {
     if (preg_match('/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2}):\d{2}$/', $v, $m)) return "$m[3]/$m[2]/$m[1] <small>$m[4]</small>";
     if (preg_match('/^(\d{2}:\d{2}):\d{2}$/', $v, $m)) return $m[1];
     // Dinero y porcentajes
-    if (is_numeric($v) && preg_match('/precio|monto|tarifa/', $columna)) return number_format((float)$v, 2, ',', '.') . ' $';
+    if (is_numeric($v) && preg_match('/precio|monto|tarifa/', $columna)) return number_format((float)$v, 2, ',', '.') . ' Bs.';
     if (is_numeric($v) && str_contains($columna, 'porcentaje')) return rtrim(rtrim(number_format((float)$v, 2, ',', ''), '0'), ',') . ' %';
 
     return h($largoMaximo ? mb_strimwidth($v, 0, $largoMaximo, '…') : $v);
