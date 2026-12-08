@@ -1,0 +1,21 @@
+-- Ejecuta todo en orden (consola: mysql -u root --default-character-set=utf8mb4 < ejecutar_todo.sql)
+SOURCE 00_comun_database.sql;
+SOURCE isaac/01_territorio_hitos_ra.sql;
+SOURCE carlos/02_actores.sql;
+SOURCE isaac/03_vias_transporte.sql;
+SOURCE carlos/04_rutas_recorridos.sql;
+SOURCE isaac/05_sirve.sql;
+SOURCE carlos/06_economia_experiencias.sql;
+SOURCE carlos/07_incidencias.sql;
+SOURCE isaac/08_evaluaciones_credenciales.sql;
+SOURCE isaac/09_triggers_isaac.sql;
+SOURCE carlos/10_triggers_carlos.sql;
+SOURCE isaac/11_procedimientos_isaac.sql;
+SOURCE carlos/12_procedimientos_carlos.sql;
+SOURCE isaac/13_datos_isaac.sql;
+SOURCE carlos/14_datos_carlos.sql;
+SOURCE isaac/15_datos_isaac_complemento.sql;
+SOURCE carlos/16_seguridad_carlos.sql;
+SOURCE isaac/17_seguridad_isaac.sql;
+SOURCE carlos/19_login_carlos.sql;
+SELECT 'RutasVenezuela creada correctamente' AS resultado;
