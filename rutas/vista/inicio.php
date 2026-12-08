@@ -93,14 +93,4 @@ foreach ($vistas ?? [] as $v => $a) $porAutor[$a]['vistas'][$v] = Modulos::titul
 </div>
 <?php endforeach; ?>
 
-<h2 class="integrante"><?=icono('candado')?> Mis privilegios en la base</h2>
-<details class="tarjeta w3-padding">
-	<summary>Ver mis privilegios (<?=count($permisos ?? [])?> objetos)</summary>
-	<table class="w3-table w3-small">
-		<?php foreach ($permisos ?? [] as $objeto => $privs): ?>
-		<tr><td><code><?=h($objeto === '*' ? BD_NOMBRE . '.*' : $objeto)?></code></td><td><?=h(implode(', ', array_unique($privs)))?></td></tr>
-		<?php endforeach; ?>
-	</table>
-</details>
-
 <?php include(__DIR__ . "/plantilla_fin.php"); ?>
