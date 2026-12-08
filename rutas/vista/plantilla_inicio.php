@@ -25,8 +25,13 @@
 		<span class="sesion">
 			<span class="avatar"><?=icono('persona')?></span>
 			<span>
+				<?php if (!empty($_SESSION['actor'])): /* [Autor: Carlos Belfort] HU-53: muestra el actor que entró */ ?>
+				<b><?=h($_SESSION['actor']['nombre'])?></b><br>
+				<small><?=h($_SESSION['actor']['etiqueta'])?> · <?=h($_SESSION['actor']['id'])?></small>
+				<?php else: ?>
 				<b><?=h(CUENTAS_WEB[$_SESSION['bd_usuario']] ?? $_SESSION['bd_usuario'])?></b><br>
 				<small><?=h($_SESSION['bd_usuario'])?> · <?=h($_SESSION['rol'] ?? '-')?></small>
+				<?php endif; ?>
 			</span>
 		</span>
 		<a href="Salir.php" class="salir"><?=icono('salir')?> Salir</a>
