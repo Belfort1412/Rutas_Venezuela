@@ -11,19 +11,24 @@ Plataforma de rutas turísticas de Venezuela. Base de datos en MariaDB y aplicac
    - Windows: `C:\xampp\mysql\bin\mysql.exe -u root --default-character-set=utf8mb4 < ejecutar_todo.sql`
    - Mac: `/Applications/XAMPP/xamppfiles/bin/mysql -u root --default-character-set=utf8mb4 < ejecutar_todo.sql`
 3. Copiar la carpeta `rutas/` dentro de `htdocs`.
-4. Entrar a `http://localhost/rutas/`. Cada usuario entra con su identificador y su contraseña; por ejemplo:
+4. Entrar a `http://localhost/rutas/`. Cada usuario entra con su identificador y su contraseña.
 
-| Entrar como | Identificador | Contraseña |
-|---|---|---|
-| Visitante | Cédula 30186959 (Isabel Martínez) | clave30186959 |
-| Guía turístico | Su RTN y su código de licencia (ej.: RTN-10450 y LIC-DIS-201800, Diego García) | La del guía |
-| Comercio | RIF J-41567890-1 (Artesanías del Páramo) | J-41567890-1 |
-| Institución pública | RIF G-20007733-0 (Alcaldía del Municipio Bolivariano Libertador) | G-20007733-0 |
-| Administrador | Cuenta de la base `rv_admin` | Cambiar.Admin#2026 |
+### Usuarios de prueba
 
-Todos los visitantes usan `clave` seguido de su número de documento; comercios e instituciones, su RIF.
+| Entrar como | Identificador | Contraseña | Regla para los demás |
+|---|---|---|---|
+| Visitante | Cédula `30186959` (Isabel Martínez) | `clave30186959` | `clave` + número de documento |
+| Visitante extranjero | Pasaporte `ES4039374` (Laura Smith) | `claveES4039374` | igual |
+| Guía turístico | RTN `RTN-10450` y licencia `LIC-DIS-201800` (Diego García) | `guia0` | `guia` + los 2 últimos números de la licencia, sin el cero de adelante |
+| Comercio | RIF `J-41567890-1` (Artesanías del Páramo) | `J-41567890-1` | el mismo RIF |
+| Institución pública | RIF `G-20007733-0` (Alcaldía del Municipio Bolivariano Libertador) | `G-20007733-0` | el mismo RIF |
+| Administrador | Cuenta de la base `rv_admin` | `Cambiar.Admin#2026` | cuenta de la base, no es un actor |
 
-También se puede entrar con una cuenta de la base eligiendo "Administrador (cuenta de la base)": `rv_admin`, `rv_app_visitante`, `rv_app_guia`, `rv_app_comercio` o `rv_app_institucion`, con su clave `Cambiar.Admin#2026`, `Cambiar.Visitante#2026`, `Cambiar.Guia#2026`, `Cambiar.Comercio#2026` o `Cambiar.Institucion#2026`.
+Más usuarios: tablas `visitante`, `guia`, `comercio` e `institucion` en phpMyAdmin.
+
+### Cómo funciona el inicio de sesión (HU-53, Carlos Belfort)
+
+Las contraseñas de visitantes, guías, comercios e instituciones se guardan cifradas con SHA2-256 en la columna `contrasena`, y ningún rol de la aplicación puede leer esa columna. Para entrar, la web se conecta con la cuenta `rv_login`, que solo puede ejecutar la función `fn_autenticar_actor` (`scripts/carlos/19_login_carlos.sql`). La función compara la contraseña escrita con la guardada y devuelve el nombre del actor, o NULL si no coincide. Si es correcta, la sesión sigue con la cuenta del rol de ese tipo de actor (`rv_app_visitante`, `rv_app_guia`, `rv_app_comercio` o `rv_app_institucion`), así que los permisos los sigue dando MariaDB. En la web, el login está en `rutas/controlador/Login.php` y las cuentas de cada rol en `rutas/config/config.php`.
 
 Para correr las pruebas, desde `scripts/` y con el mismo `mysql` del paso 2: `mysql -u root --force rutasvenezuela < pruebas/18_pruebas.sql`
 
