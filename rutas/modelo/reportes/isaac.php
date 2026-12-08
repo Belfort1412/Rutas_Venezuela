@@ -67,7 +67,7 @@ return [
 
     'valoracion_rutas' => [
         'titulo'    => 'Valoración y seguridad de rutas',
-        'historia'  => 'Consulta 4 del enunciado',
+        'historia'  => 'Consulta 4 del enunciado (resumen por ruta)',
         'dirigido'  => 'Visitante e institución',
         'proposito' => 'Comparar la calificación y la seguridad percibida de las rutas según las evaluaciones.',
         'filtros'   => [
@@ -85,6 +85,49 @@ return [
                 [$f['estado'] ?? '', $f['estado'] ?? '', (int)($f['minimo'] ?? 0)]);
             return [['titulo' => 'Rutas ordenadas por calificación', 'filas' => $filas,
                      'grafico' => ['nombre_ruta', 'calificacion_promedio']]];
+        },
+    ],
+
+    'comentarios_ruta' => [
+        'titulo'    => 'Comentarios de una ruta',
+        'historia'  => 'Consulta 4 del enunciado (Q04)',
+        'dirigido'  => 'Visitante e institución',
+        'proposito' => 'Leer las valoraciones, la seguridad percibida y los comentarios que dejaron los visitantes sobre una ruta.',
+        'requeridos' => ['ruta'],
+        'filtros'   => [
+            'ruta' => ['etiqueta' => 'Ruta', 'tipo' => 'select', 'todos' => 'Elige una ruta',
+                       'opciones' => "SELECT CONCAT_WS('|', estado_origen, municipio_origen, nombre_ruta),
+                                             CONCAT(nombre_ruta, ' (', estado_origen, ')') FROM ruta ORDER BY 2"],
+        ],
+        'secciones' => function ($f, $con) {
+            $filas = $con->consultar("CALL sp_comentarios_ruta(?, ?, ?)", explode('|', $f['ruta']));
+            $n = count($filas);
+            $resumen = $n ? [['comentarios' => $n,
+                              'calificacion_promedio' => round(array_sum(array_column($filas, 'calificacion')) / $n, 2),
+                              'seguridad_promedio' => round(array_sum(array_column($filas, 'seguridad_percibida')) / $n, 2)]] : [];
+            return [['titulo' => 'Resumen', 'filas' => $resumen],
+                    ['titulo' => 'Comentarios', 'filas' => $filas,
+                     'nota' => 'Solo opinan visitantes que completaron la ruta (recorrido verificado). Del visitante se muestra el nombre y la inicial del apellido.']];
+        },
+    ],
+
+    'hitos_cercanos' => [
+        'titulo'    => 'Hitos y recursos 3D cercanos',
+        'historia'  => 'Consulta 5 del enunciado (Q05)',
+        'dirigido'  => 'Visitante (visor de realidad aumentada)',
+        'proposito' => 'Saber qué hitos y modelos 3D cargar en la cámara desde una posición. Ejemplo: Plaza Bolívar de Caracas, latitud 10.506098, longitud -66.914602, elevación 920, radio 500.',
+        'requeridos' => ['lat', 'lon', 'radio'],
+        'filtros'   => [
+            'lat'   => ['etiqueta' => 'Latitud', 'tipo' => 'decimal'],
+            'lon'   => ['etiqueta' => 'Longitud', 'tipo' => 'decimal'],
+            'elev'  => ['etiqueta' => 'Elevación (m)', 'tipo' => 'decimal'],
+            'radio' => ['etiqueta' => 'Radio (m)', 'tipo' => 'decimal'],
+        ],
+        'secciones' => function ($f, $con) {
+            $filas = $con->consultar("CALL sp_hitos_cercanos(?, ?, ?, ?)",
+                                     [$f['lat'], $f['lon'], $f['elev'] !== '' ? $f['elev'] : 0, $f['radio']]);
+            return [['titulo' => 'Hitos dentro del radio', 'filas' => $filas,
+                     'nota' => 'Distancia en metros calculada con fn_distancia_m (haversine más la diferencia de elevación). Un hito sin recurso 3D aparece con el código vacío.']];
         },
     ],
 
@@ -172,6 +215,7 @@ return [
         'historia'  => 'Consulta 1 del enunciado (Q01)',
         'dirigido'  => 'Visitante e institución',
         'proposito' => 'Ver los datos de un hito, sus categorías y horario, y todas las rutas fijas o dinámicas donde aparece.',
+        'requeridos' => ['hito'],
         'filtros'   => [
             'hito' => ['etiqueta' => 'Hito', 'tipo' => 'select', 'todos' => 'Elige un hito',
                        'opciones' => "SELECT CONCAT_WS('|', nombre_estado, nombre_municipio, nombre_parroquia, nombre_hito),
@@ -225,6 +269,7 @@ return [
         'historia'  => 'Consulta 6 del enunciado (Q06)',
         'dirigido'  => 'Visitante y guía',
         'proposito' => 'Saber qué paradas sirven a la ruta, si sus vías están operativas y qué incidencias la afectan antes de salir.',
+        'requeridos' => ['ruta'],
         'filtros'   => [
             'ruta' => ['etiqueta' => 'Ruta', 'tipo' => 'select', 'todos' => 'Elige una ruta',
                        'opciones' => "SELECT CONCAT_WS('|', estado_origen, municipio_origen, nombre_ruta),
@@ -245,6 +290,7 @@ return [
         'historia'  => 'Consulta 3 del enunciado (Q03)',
         'dirigido'  => 'Visitante',
         'proposito' => 'Ver qué servicios hay junto a los hitos de la ruta y cuánto falta para llegar a cada uno desde donde estoy.',
+        'requeridos' => ['ruta'],
         'filtros'   => [
             'ruta'      => ['etiqueta' => 'Ruta', 'tipo' => 'select', 'todos' => 'Elige una ruta',
                             'opciones' => "SELECT CONCAT_WS('|', estado_origen, municipio_origen, nombre_ruta),

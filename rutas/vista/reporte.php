@@ -17,6 +17,12 @@
 				<option value="<?=h($v)?>" <?=(string)$filtros[$nombre] === (string)$v ? 'selected' : ''?>><?=h($t)?></option>
 				<?php endforeach; ?>
 			</select>
+			<?php elseif ($def['tipo'] === 'number'): ?>
+			<input type="text" inputmode="numeric" maxlength="6" oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+			       name="f[<?=h($nombre)?>]" value="<?=h($filtros[$nombre])?>" class="w3-input">
+			<?php elseif ($def['tipo'] === 'decimal'): ?>
+			<input type="text" inputmode="decimal" maxlength="12" oninput="this.value = this.value.replace(/[^0-9.-]/g, '')"
+			       name="f[<?=h($nombre)?>]" value="<?=h($filtros[$nombre])?>" class="w3-input">
 			<?php else: ?>
 			<input type="<?=h($def['tipo'])?>" name="f[<?=h($nombre)?>]" value="<?=h($filtros[$nombre])?>" class="w3-input">
 			<?php endif; ?>
